@@ -24,7 +24,6 @@ chart1 = (alt.Chart(df).mark_point().encode(
             "Name",
             "Region",
             "Interest Rate_percent",
-            "Inflation Rate_percent",
             "Jobless Rate_percent"
         ]
     ).add_params(
@@ -46,7 +45,10 @@ chart5 = alt.Chart(df).mark_point().encode(
     x=alt.X("Area_km2:Q", title="Land Area (Km^2)",  scale=alt.Scale(type="log")),
     y=alt.Y("GDP_billionUSD:Q", title="GDP (Billion USD)", scale=alt.Scale(type="log")),
     color=alt.Color('Region:N', legend=None),
-    tooltip=["Region:N"]
+    tooltip=["Name",
+            "Region",
+            "GDP_billionUSD",
+            "Area_km2"]
 ).properties(
     width=300,
     height=300,
@@ -58,7 +60,8 @@ chart5 = alt.Chart(df).mark_point().encode(
 chart4.save("chart4.html")
 
 # chart2 = chart1.encode(x="Jobless Rate_percent", y="Interest Rate_percent")
-chart3 = chart1.encode(x="Jobless Rate_percent", y="Interest Rate_percent")
+chart3 = chart1.encode(x=alt.X("Jobless Rate_percent", title="Jobless Rate (%)"),
+                       y=alt.Y("Interest Rate_percent", title="Interest Rate (%)"))
 
 
 
@@ -71,7 +74,8 @@ backgroundMap = alt.Chart(countries).mark_geoshape(
     stroke='white'
 ).properties(
     width=800,
-    height=500
+    height=500,
+    title="Inflation Rate by Country"
 ).project('equirectangular')
 #Display all map layers
 alt.layer(
