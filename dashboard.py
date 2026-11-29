@@ -4,6 +4,8 @@ from vega_datasets import data
 
 df = pd.read_csv("country_economics_data.csv")
 
+brush = alt.selection_interval()
+
 catSelection = alt.selection_point(
     fields=["Region"],
     bind="legend"
@@ -48,9 +50,14 @@ chart1 = (alt.Chart(df).mark_point().encode(
             "Area_km2",
             "GDP Growth_percent",
             "Employment Rate_percent"
-    ]
+    ],opacity=alt.condition(
+        brush,
+        alt.value(1),
+        alt.value(0.15)
+    )
     ).add_params(
-        catSelection
+        catSelection,
+        brush
     ))
 
 
@@ -206,6 +213,7 @@ map1 = alt.vconcat(mapChart, lower).resolve_legend(shape="independent")
 
 right_stack = alt.vconcat(chart7, chart4).resolve_legend(color="independent")
 
-final = alt.hconcat(map1, right_stack).resolve_legend(color="independent", shape="independent")
+final = alt.hconcat(map1, right_stack).resolve_legend(color="independent", shape="independent").configure_axis(
+    grid=False)
 
 final.save("dashboard.html")
