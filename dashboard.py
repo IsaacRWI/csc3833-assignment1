@@ -2,25 +2,42 @@ import pandas as pd
 import altair as alt
 from vega_datasets import data
 
-from test.test import catColor
-
 df = pd.read_csv("country_economics_data.csv")
 
 catSelection = alt.selection_point(
     fields=["Region"],
     bind="legend"
 )
-
+regionColors = alt.Scale(
+    domain=["Africa", "Americas", "Asia", "Europe", "Oceania"],
+    range=["#0072B2", "#E69F00", "#D55E00", "#009E73", "#CC79A7"]
+)
 catColor = alt.condition(
     catSelection,
-    alt.Color("Region:N"),
-    alt.value("lightgray")
+    alt.Color("Region:N", scale=regionColors, ),
+    alt.value("lightgray"),
+)
+
+catShape = alt.condition(
+    catSelection,
+    alt.Shape(
+        "Region:N",
+        ),
+    alt.value("circle")
+)
+
+nonIntCatColor = alt.Color("Region:N", scale=alt.Scale(
+        domain=["Africa", "Americas", "Asia", "Europe", "Oceania"],
+        range=["#0072B2", "#E69F00", "#D55E00", "#009E73", "#CC79A7"]
+    ),
+    legend=alt.Legend(title="Region")
 )
 
 
 chart1 = (alt.Chart(df).mark_point().encode(
     color=catColor,
-        tooltip=[
+    shape=alt.Shape("Region:N", legend=None),
+    tooltip=[
             "Name",
             "Region",
             "Interest Rate_percent",
@@ -29,7 +46,7 @@ chart1 = (alt.Chart(df).mark_point().encode(
             "Area_km2",
             "GDP Growth_percent",
             "Employment Rate_percent"
-        ]
+    ]
     ).add_params(
         catSelection
     ))
@@ -37,7 +54,7 @@ chart1 = (alt.Chart(df).mark_point().encode(
 chart4 = alt.Chart(df).mark_boxplot(extent=1.5,outliers=False).encode(
     x=alt.X("Region:N",title="Region",axis=alt.Axis(labelAngle=0)),
     y=alt.Y("GDP Growth_percent", title="GDP Growth (%)"),
-    color=alt.Color('Region:N', legend=None),
+    color=nonIntCatColor,
     tooltip=["Region:N"],
 ).properties(
     width=400,
@@ -56,7 +73,7 @@ chart3 = chart1.encode(x=alt.X("Jobless Rate_percent", title="Jobless Rate (%)",
 chart5 = chart1.encode(x=alt.X("Area_km2:Q", title="Land Area (Km^2)",  scale=alt.Scale(type="log")),
     y=alt.Y("GDP_billionUSD:Q", title="GDP (Billion USD)", scale=alt.Scale(type="log"))).properties(title="GDP vs Landmass")
 chart6 = chart1.encode(x=alt.X("GDP Growth_percent:Q", title="GDP Growth (%)", scale=alt.Scale(domain=[-5, 12], clamp=True)),
-    y=alt.Y("Employment Rate_percent", title="Employment Rate",scale=alt.Scale(domain=[65, 100])),).properties(title="Employment Rate(%) vs GDP Growth(%)")
+    y=alt.Y("Employment Rate_percent", title="Employment Rate",scale=alt.Scale(domain=[65, 100]))).properties(title="Employment Rate(%) vs GDP Growth(%)")
 
 
 chart7 = (alt.Chart(df).mark_arc().encode(
@@ -64,10 +81,7 @@ chart7 = (alt.Chart(df).mark_arc().encode(
         "Population_millions:Q",
         aggregate="sum"
     ),
-    color = alt.Color(
-        "Region:N",
-        legend=alt.Legend(title="Region", orient="right")
-    ),
+    color = nonIntCatColor,
     tooltip = [
         alt.Tooltip("Name:N", title="Country"),
         alt.Tooltip("Population_millions:Q", title="Population (millions)")
@@ -133,16 +147,17 @@ mapChart = alt.layer(
 )
 
 
-lower = alt.hconcat(chart5, chart6, chart3)
+lower = alt.hconcat(chart5, chart6, chart3).resolve_legend(color="shared",
+    shape="shared")
 
 lower.save("lower.html")
 
-map1 = alt.vconcat(mapChart, lower)
+map1 = alt.vconcat(mapChart, lower).resolve_legend(shape="independent")
 
 map1.save("map1.html")
 
 right_stack = alt.vconcat(chart7, chart4)
 
-final = alt.hconcat(map1, right_stack)
+final = alt.hconcat(map1, right_stack).resolve_legend(color="independent", shape="independent")
 
 final.save("final final.html")
