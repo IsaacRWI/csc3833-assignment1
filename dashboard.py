@@ -40,7 +40,7 @@ chart4 = alt.Chart(df).mark_boxplot(extent=1.5,outliers=False).encode(
     height=300,
     title='GDP Growth by Region'
 )
-
+"""
 chart5 = alt.Chart(df).mark_point().encode(
     x=alt.X("Area_km2:Q", title="Land Area (Km^2)",  scale=alt.Scale(type="log")),
     y=alt.Y("GDP_billionUSD:Q", title="GDP (Billion USD)", scale=alt.Scale(type="log")),
@@ -55,6 +55,25 @@ chart5 = alt.Chart(df).mark_point().encode(
     title='GDP vs Landmass',
 
 )
+"""
+df["Employment Rate_percent"] = 100 - df["Jobless Rate_percent"]
+
+chart6 = alt.Chart(df).mark_point().encode(
+    x=alt.X("GDP Growth_percent:Q", title="GDP Growth (%)", scale=alt.Scale(domain=[-5, 12], clamp=True)),
+    y=alt.Y("Employment Rate_percent", title="Employment Rate",scale=alt.Scale(domain=[65, 100])),
+    color=alt.Color('Region:N', legend=None),
+    tooltip=["Name",
+            "Region",
+            "GDP Growth_percent",
+            "Employment Rate_percent"]
+).properties(
+    width=300,
+    height=300,
+    title='Employment Rate vs GDP Growth Rate',
+
+)
+
+chart6.save("chart6.html")
 
 
 chart4.save("chart4.html")
@@ -62,6 +81,8 @@ chart4.save("chart4.html")
 # chart2 = chart1.encode(x="Jobless Rate_percent", y="Interest Rate_percent")
 chart3 = chart1.encode(x=alt.X("Jobless Rate_percent", title="Jobless Rate (%)"),
                        y=alt.Y("Interest Rate_percent", title="Interest Rate (%)"))
+chart5 = chart1.encode(x=alt.X("Area_km2:Q", title="Land Area (Km^2)",  scale=alt.Scale(type="log")),
+    y=alt.Y("GDP_billionUSD:Q", title="GDP (Billion USD)", scale=alt.Scale(type="log")))
 
 
 
@@ -112,6 +133,12 @@ mapChart = alt.layer(
     backgroundMap,
     choropleth
 )
+
+
+lowe = alt.hconcat(chart5, chart6, )
+
+
+
 
 final = alt.vconcat(chart4, chart3).resolve_legend(
     color='independent'
