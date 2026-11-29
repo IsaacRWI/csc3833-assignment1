@@ -90,6 +90,10 @@ had to ask ai to help troubleshoot implementing labels on top of the pie chart
 pieData = alt.Chart(df).transform_aggregate(
     totalPopulation="sum(Population_millions)",
     groupby=["Region"]
+).transform_joinaggregate(
+    worldPopulation="sum(totalPopulation)"
+).transform_calculate(
+    populationPercentage="datum.totalPopulation / datum.worldPopulation * 100"
 )
 
 chart7 = (pieData.mark_arc().encode(
@@ -100,7 +104,13 @@ chart7 = (pieData.mark_arc().encode(
     color = nonIntCatColor,
     tooltip = [
         alt.Tooltip("Region:N", title="Region"),
-        alt.Tooltip("totalPopulation:Q", title="Population (millions)")
+        alt.Tooltip("totalPopulation:Q", title="Population (millions)"),
+        alt.Tooltip(
+            "populationPercentage:Q",
+            title="Share of World Population (%)",
+            format=".2f",
+            formatType="number"
+    )
 
     ]
 ))
