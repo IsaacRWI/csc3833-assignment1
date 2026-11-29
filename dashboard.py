@@ -53,6 +53,10 @@ chart1 = (alt.Chart(df).mark_point().encode(
         catSelection
     ))
 
+
+"""
+box and whisker chart
+"""
 chart4 = alt.Chart(df).mark_boxplot(extent=1.5,outliers=False).encode(
     x=alt.X("Region:N",title="Region",axis=alt.Axis(labelAngle=0)),
     y=alt.Y("GDP Growth_percent", title="GDP Growth (%)"),
@@ -68,7 +72,9 @@ df["Employment Rate_percent"] = 100 - df["Jobless Rate_percent"]
 
 
 
-
+"""interactive scatter plots
+working off of the practicals
+"""
 # chart2 = chart1.encode(x="Jobless Rate_percent", y="Interest Rate_percent")
 chart3 = chart1.encode(x=alt.X("Jobless Rate_percent", title="Jobless Rate (%)", scale=alt.Scale(domain=[0,35])),
                        y=alt.Y("Interest Rate_percent", title="Interest Rate (%)")).properties(title="Interest Rate(%) vs Jobless Rate(%)")
@@ -77,7 +83,10 @@ chart5 = chart1.encode(x=alt.X("Area_km2:Q", title="Land Area (Km^2)",  scale=al
 chart6 = chart1.encode(x=alt.X("GDP Growth_percent:Q", title="GDP Growth (%)", scale=alt.Scale(domain=[-5, 12], clamp=True)),
     y=alt.Y("Employment Rate_percent", title="Employment Rate",scale=alt.Scale(domain=[65, 100]))).properties(title="Employment Rate(%) vs GDP Growth(%)")
 
-
+"""
+pie chart
+had to ask ai to help troubleshoot implementing labels on top of the pie chart
+"""
 pieData = alt.Chart(df).transform_aggregate(
     totalPopulation="sum(Population_millions)",
     groupby=["Region"]
@@ -115,7 +124,7 @@ chart7 = alt.layer(
     height=400,
     title="Global Population by Continent"
 ).resolve_scale(
-    theta="independent"
+    theta="independent"  # this line too so long to figure out, i had to go read documentation for it
 )
 
 
@@ -124,7 +133,10 @@ chart7 = alt.layer(
 
 countries = alt.topo_feature(data.world_110m.url, "countries")
 
-
+"""
+map chart
+ripped from practical
+"""
 #Grey background map displaying all countries
 backgroundMap = alt.Chart(countries).mark_geoshape(
     fill='lightgray',
@@ -170,7 +182,9 @@ mapChart = alt.layer(
     choropleth
 )
 
-
+"""
+nested concatenation 
+"""
 lower = alt.hconcat(chart5, chart6, chart3).resolve_legend(color="shared",
     shape="shared")
 
@@ -184,4 +198,4 @@ right_stack = alt.vconcat(chart7, chart4).resolve_legend(color="independent")
 
 final = alt.hconcat(map1, right_stack).resolve_legend(color="independent", shape="independent")
 
-final.save("final final.html")
+final.save("dashboard.html")
