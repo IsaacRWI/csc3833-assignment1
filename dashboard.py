@@ -40,8 +40,8 @@ chart4 = alt.Chart(df).mark_boxplot(extent=1.5,outliers=False).encode(
     color=alt.Color('Region:N', legend=None),
     tooltip=["Region:N"],
 ).properties(
-    width=300,
-    height=300,
+    width=400,
+    height=400,
     title='GDP Growth by Region'
 )
 
@@ -57,6 +57,28 @@ chart5 = chart1.encode(x=alt.X("Area_km2:Q", title="Land Area (Km^2)",  scale=al
     y=alt.Y("GDP_billionUSD:Q", title="GDP (Billion USD)", scale=alt.Scale(type="log"))).properties(title="GDP vs Landmass")
 chart6 = chart1.encode(x=alt.X("GDP Growth_percent:Q", title="GDP Growth (%)", scale=alt.Scale(domain=[-5, 12], clamp=True)),
     y=alt.Y("Employment Rate_percent", title="Employment Rate",scale=alt.Scale(domain=[65, 100])),).properties(title="Employment Rate(%) vs GDP Growth(%)")
+
+
+chart7 = (alt.Chart(df).mark_arc().encode(
+    theta = alt.Theta(
+        "Population_millions:Q",
+        aggregate="sum"
+    ),
+    color = alt.Color(
+        "Region:N",
+        legend=alt.Legend(title="Region", orient="right")
+    ),
+    tooltip = [
+        alt.Tooltip("Name:N", title="Country"),
+        alt.Tooltip("Population_millions:Q", title="Population (millions)")
+
+    ]
+)).properties(
+    width=400,
+    height=400,
+    title="Global Population by Continent"
+)
+
 
 
 
@@ -119,14 +141,8 @@ map1 = alt.vconcat(mapChart, lower)
 
 map1.save("map1.html")
 
-final = alt.vconcat(chart4, chart3).resolve_legend(
-    color='independent'
-)
-mapChart = alt.vconcat(mapChart, chart5).resolve_legend(
-    color='independent')
+right_stack = alt.vconcat(chart7, chart4)
 
-final = alt.hconcat(mapChart, final).resolve_legend(
-    color='independent'
-)
+final = alt.hconcat(map1, right_stack)
 
-final.save("final.html")
+final.save("final final.html")
