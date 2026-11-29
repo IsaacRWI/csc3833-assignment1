@@ -14,7 +14,9 @@ regionColors = alt.Scale(
 )
 catColor = alt.condition(
     catSelection,
-    alt.Color("Region:N", scale=regionColors, ),
+    alt.Color("Region:N", scale=regionColors, legend=alt.Legend(
+            title="Select a Region"
+        )),
     alt.value("lightgray"),
 )
 
@@ -150,11 +152,11 @@ mapChart = alt.layer(
 lower = alt.hconcat(chart5, chart6, chart3).resolve_legend(color="shared",
     shape="shared")
 
-lower.save("lower.html")
+# lower.save("lower.html")
 
 map1 = alt.vconcat(mapChart, lower).resolve_legend(shape="independent")
 
-map1.save("map1.html")
+# map1.save("map1.html")
 
 right_stack = alt.vconcat(chart7, chart4)
 
