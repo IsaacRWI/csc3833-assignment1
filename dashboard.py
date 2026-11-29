@@ -32,7 +32,7 @@ nonIntCatColor = alt.Color("Region:N", scale=alt.Scale(
         domain=["Africa", "Americas", "Asia", "Europe", "Oceania"],
         range=["#0072B2", "#E69F00", "#D55E00", "#009E73", "#CC79A7"]
     ),
-    legend=alt.Legend(title="Region")
+    legend=None
 )
 
 
@@ -78,23 +78,45 @@ chart6 = chart1.encode(x=alt.X("GDP Growth_percent:Q", title="GDP Growth (%)", s
     y=alt.Y("Employment Rate_percent", title="Employment Rate",scale=alt.Scale(domain=[65, 100]))).properties(title="Employment Rate(%) vs GDP Growth(%)")
 
 
-chart7 = (alt.Chart(df).mark_arc().encode(
+pieData = alt.Chart(df).transform_aggregate(
+    totalPopulation="sum(Population_millions)",
+    groupby=["Region"]
+)
+
+chart7 = (pieData.mark_arc().encode(
     theta = alt.Theta(
-        "Population_millions:Q",
-        aggregate="sum"
+        "totalPopulation:Q",
+        stack=True
     ),
     color = nonIntCatColor,
     tooltip = [
-        alt.Tooltip("Name:N", title="Country"),
-        alt.Tooltip("Population_millions:Q", title="Population (millions)")
+        alt.Tooltip("Region:N", title="Region"),
+        alt.Tooltip("totalPopulation:Q", title="Population (millions)")
 
     ]
-)).properties(
+))
+labels = pieData.mark_text(
+    radius=120,
+    size=12,
+    color="black"
+).encode(
+    theta=alt.Theta(
+        "totalPopulation:Q",
+        stack=True,
+        scale=alt.Scale(reverse=True)
+    ),
+    text=alt.Text("Region:N")
+)
+chart7 = alt.layer(
+    chart7,
+    labels
+).properties(
     width=400,
     height=400,
     title="Global Population by Continent"
+).resolve_scale(
+    theta="independent"
 )
-
 
 
 
@@ -158,7 +180,7 @@ map1 = alt.vconcat(mapChart, lower).resolve_legend(shape="independent")
 
 # map1.save("map1.html")
 
-right_stack = alt.vconcat(chart7, chart4)
+right_stack = alt.vconcat(chart7, chart4).resolve_legend(color="independent")
 
 final = alt.hconcat(map1, right_stack).resolve_legend(color="independent", shape="independent")
 
